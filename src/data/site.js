@@ -138,10 +138,29 @@ export const languages = [
   { language: 'Bangla', level: 'Native' },
 ]
 
+// Labeled blocks shown beside the education timeline (SPEC §6).
+export const moreBlocks = [
+  { title: 'Certifications', items: certifications },
+  { title: 'Extracurricular', items: extracurricular },
+  { title: 'Languages', items: languages.map((entry) => `${entry.language} — ${entry.level}`) },
+]
+
 // SPEC §6 Contact: links only, no form.
-export const contact = {
-  email: 'saiedalmasud@gmail.com',
-  github: 'https://github.com/SaiedAlMasud',
-  linkedin: 'https://www.linkedin.com/in/saied-al-masud-ankon/',
-  location: 'Dhaka, Bangladesh',
-}
+export const contact = [
+  {
+    label: 'Email',
+    value: 'saiedalmasud@gmail.com',
+    href: 'mailto:saiedalmasud@gmail.com',
+  },
+  {
+    label: 'GitHub',
+    value: 'SaiedAlMasud',
+    href: 'https://github.com/SaiedAlMasud',
+  },
+  {
+    label: 'LinkedIn',
+    value: 'saied-al-masud-ankon',
+    href: 'https://www.linkedin.com/in/saied-al-masud-ankon/',
+  },
+  { label: 'Location', value: 'Dhaka, Bangladesh', href: null },
+]

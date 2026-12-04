@@ -6,13 +6,13 @@ Source of truth: `SPEC.md`. Rules: `AGENTS.md`. Keep this file under 200 lines.
 
 - [x] **Phase 0** — Review old site + `AGENTS.md`, create `PROGRESS.md` (documentation only) — *approved*
 - [x] **Phase 1** — Configure existing Vite + React project: Tailwind (Vite plugin), folder structure (`src/components|sections|data|hooks`), data files, theme toggle — *build + lint pass*
-- [ ] **Phase 2** — Navbar + all sections as static, responsive layouts
+- [x] **Phase 2** — Navbar + all sections as static, responsive layouts — *build + lint pass, screenshots verified 360/768/1440 × dark/light*
 - [ ] **Phase 3** — Smooth scroll (Lenis) + section animations, one or two sections at a time (GSAP/ScrollTrigger + Motion)
 - [ ] **Phase 4** — 3D hero scene (R3F + drei) with fallback, lazy-loaded
 - [ ] **Phase 5** — Responsive, accessibility, reduced-motion, performance pass (Lighthouse 85+ perf / 90+ a11y+SEO mobile)
 - [ ] **Phase 6** — SEO, production build, Vercel + domain checklist (`saiedalmasud.me`)
 
-**Current status:** Phase 1 complete, awaiting review. `npm run build` and `npm run lint` both pass. Changes are uncommitted on `redesign`.
+**Current status:** Phase 2 complete, awaiting review. `npm run build` and `npm run lint` pass. Phase 1 was committed by the user; Phase 2 changes are uncommitted on `redesign`.
 
 ## Decisions so far
 
@@ -21,7 +21,17 @@ Source of truth: `SPEC.md`. Rules: `AGENTS.md`. Keep this file under 200 lines.
 - Where SPEC and the old site disagree, SPEC wins (AGENTS.md).
 - **Accent color approved:** `#00D4FF` in dark mode, `#0E7490` in light mode (SPEC §4 requirement satisfied).
 - **DriveFleet links approved and enabled** (replaces the old "hide both buttons" rule): GitHub `https://github.com/SaiedAlMasud/DriveFleet-Client`, Live `https://saied-al-masud-drivefleet.vercel.app/`. SPEC.md updated accordingly.
-- Assets to copy into `public/` (all present in `Old porfolio/`, **Phase 2 task**): `assets/images/profile.png`, `assets/images/recipehub.png`, `assets/images/drivefleet.png`, `assets/images/DPA.png`, `assets/SAIED AL MASUD CV.pdf`.
+- **Typography decided (user):** Space Grotesk for headings, Inter for body, self-hosted via `@fontsource/*` latin subsets (no Google Fonts CDN).
+- Assets copied into `public/` (done, Phase 2): `profile.png`, `recipehub.png`, `drivefleet.png`, `DPA.png`, `SAIED AL MASUD CV.pdf`.
+
+## Phase 2 notes (done)
+
+- **Files:** `src/components/layout/{Navbar,Footer}.jsx`, `src/components/ui/{Section,LinkButton,SocialIcons}.jsx`, `src/sections/{Hero,About,Skills,Experience,Projects,Education,Contact}.jsx`, rewritten `App.jsx`. All copy comes from `src/data/site.js` (added `moreBlocks` labels; `contact` is now an array with labels/values).
+- **Navbar (SPEC §4):** sticky, active-section highlight (IntersectionObserver, resets at hero), scroll progress bar (plain scroll listener — no animation libraries), Resume download, theme toggle, mobile menu below 1024px (opens/closes on click and Escape, `aria-expanded`/`aria-controls`).
+- **Breakpoints:** desktop nav links ≥1024px; hamburger below. Sections stack on mobile, grids at `sm`/`md`/`lg`.
+- **Verification (headless Chrome, final build):** 360/768/1440 × dark/light — no horizontal overflow, no console errors, all 5 images load, fonts render (h1 computed = Space Grotesk), theme toggle persists across reload with no flash, Resume href `/SAIED AL MASUD CV.pdf`.
+- **Bugs found & fixed during verification:** footer Email icon missing (only brand icons were mapped); mobile menu panel translucent (hero text bled through → opaque `bg-bg`); active nav link stayed stale after scrolling back to hero (now observes `#hero` and clears).
+- No scroll animations or 3D yet (deferred to Phases 3–4), per scope.
 
 ## Phase 1 notes (done)
 
@@ -55,8 +65,8 @@ Source of truth: `SPEC.md`. Rules: `AGENTS.md`. Keep this file under 200 lines.
 2. ~~AGENTS.md review~~ **Resolved:** `Old porfolio/` protection already present in *Git & Asset Safety*; added a *Content Integrity* rule against copying secrets or unverifiable numbers from the old site.
 3. ~~SPEC empty `##` heading~~ **Resolved:** removed.
 4. ~~Old `og:url` domain~~ **Resolved:** SPEC wins; old domain must not be reused (Phase 6 SEO).
-5. **Open:** font/typography choice is unspecified in SPEC (old site used Inter + Space Grotesk, but the old site is not a design reference) — propose in Phase 2.
+5. ~~Fonts~~ **Resolved:** Space Grotesk headings / Inter body, self-hosted with @fontsource (user decision).
 
 ## Next step
 
-Phase 2: copy the five assets into `public/`, build the sticky navbar (active-section highlight, scroll progress bar, mobile menu) and all seven sections as static responsive layouts from `src/data/site.js`. Open question: propose a font pairing first (SPEC doesn't name one).
+Phase 3: install Lenis + GSAP + Motion, wire smooth scroll, then add section animations two at a time (start with Hero + About), keeping the `prefers-reduced-motion` guard in mind. Note: `<title>` is still "portfolio" — SEO tags come in Phase 6.

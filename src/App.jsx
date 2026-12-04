@@ -1,23 +1,28 @@
-import ThemeToggle from './components/ui/ThemeToggle'
-import { hero, site } from './data/site'
+import Footer from './components/layout/Footer'
+import Navbar from './components/layout/Navbar'
+import About from './sections/About'
+import Contact from './sections/Contact'
+import Education from './sections/Education'
+import Experience from './sections/Experience'
+import Hero from './sections/Hero'
+import Projects from './sections/Projects'
+import Skills from './sections/Skills'
 
-// Phase 1 shell: project config, data and theme toggle only.
-// TODO(phase 2): replace this placeholder with the real sections layout.
+// Phase 2: static responsive layouts only — no scroll animations or 3D yet.
 function App() {
   return (
-    <div className="min-h-screen bg-bg text-text">
-      <header className="flex items-center justify-between border-b border-border px-6 py-4">
-        <span className="font-semibold">{site.name}</span>
-        <ThemeToggle />
-      </header>
-
-      <main className="mx-auto max-w-3xl px-6 py-16">
-        <h1 className="text-4xl font-bold">{hero.title}</h1>
-        <p className="mt-4 text-text-muted">{hero.line}</p>
-        <p className="mt-8 text-sm text-text-muted">
-          Placeholder shell — sections arrive in Phase 2.
-        </p>
+    <div className="min-h-screen bg-bg font-sans text-text">
+      <Navbar />
+      <main>
+        <Hero />
+        <About />
+        <Skills />
+        <Experience />
+        <Projects />
+        <Education />
+        <Contact />
       </main>
+      <Footer />
     </div>
   )
 }
