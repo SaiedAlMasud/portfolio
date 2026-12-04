@@ -23,6 +23,7 @@
 - Do not invent facts, skills, numbers, links or work experience.
 - If information is missing, add a `TODO:` comment and tell me.
 - If `SPEC.md` and the old site disagree, follow `SPEC.md`.
+- Never copy secrets (API keys, tokens, credentials) or unverifiable numbers/stats from the old site.
 
 ## Git & Asset Safety
 - Work on the `redesign` branch. Before the first code change, make sure the existing state is committed.

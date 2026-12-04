@@ -101,7 +101,8 @@ About, Skills, Experience, Projects, Education, Contact, theme toggle, Resume bu
 2. **DriveFleet** (Full Stack, SaaS)
    - Full-stack car rental platform with search & filter, booking management, and separate dashboards for owners and renters.
    - Next.js, MongoDB, JWT, Better Auth, Framer Motion
-   - No project-specific GitHub or live link yet: hide both buttons.
+   - GitHub: https://github.com/SaiedAlMasud/DriveFleet-Client
+   - Live: https://saied-al-masud-drivefleet.vercel.app/
 3. **Doctor Appointment System** (.NET, Healthcare)
    - Multi-role healthcare management system for Patients, Doctors, and Admins with appointment scheduling and role-based dashboards.
    - ASP.NET Core MVC, SQL Server, Entity Framework, Bootstrap
@@ -135,5 +136,3 @@ Title "Saied Al Masud | Full-Stack Developer", meta description, canonical URL, 
 4. 3D hero scene with fallback
 5. Responsive, accessibility, reduced motion and performance pass
 6. SEO, production build, Vercel and domain checklist
-
-##

@@ -5,7 +5,8 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // The old site is reference-only and is never linted or edited (AGENTS.md).
+  globalIgnores(['dist', 'Old porfolio']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
