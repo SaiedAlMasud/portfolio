@@ -92,4 +92,18 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+
+  /* Keeps the hero backdrop out of the copy: on mobile the art only appears
+     around the photo, on desktop it fades in after the text column. */
+  .hero-backdrop-mask {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 40%, black 60%);
+    mask-image: linear-gradient(to bottom, transparent 40%, black 60%);
+  }
+
+  @media (min-width: 768px) {
+    .hero-backdrop-mask {
+      -webkit-mask-image: linear-gradient(to right, transparent, black 36%);
+      mask-image: linear-gradient(to right, transparent, black 36%);
+    }
+  }
 }

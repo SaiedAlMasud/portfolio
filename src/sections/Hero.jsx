@@ -5,6 +5,7 @@ import { Mail } from 'lucide-react'
 import { GitHubIcon, LinkedInIcon } from '../components/ui/SocialIcons'
 import { hero, socials } from '../data/site'
 import LinkButton from '../components/ui/LinkButton'
+import HeroBackdrop from '../components/three/HeroBackdrop'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -30,7 +31,7 @@ export default function Hero() {
           '-=0.55',
         )
 
-      // Layered parallax: text drifts slower than the photo (no 3D yet).
+      // Layered parallax: text drifts slower than the photo.
       const scrollTrigger = {
         trigger: root.current,
         start: 'top top',
@@ -51,9 +52,11 @@ export default function Hero() {
       id="hero"
       ref={root}
       aria-label="Introduction"
-      className="scroll-mt-24 px-6 pb-20 pt-24 md:pt-32"
+      className="relative isolate scroll-mt-24 overflow-hidden px-6 pb-20 pt-24 md:pt-32"
     >
-      <div className="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2">
+      <HeroBackdrop />
+
+      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2">
         <div data-hero-parallax>
           <h1
             data-hero-reveal

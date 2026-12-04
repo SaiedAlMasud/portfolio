@@ -9,7 +9,8 @@ import Hero from './sections/Hero'
 import Projects from './sections/Projects'
 import Skills from './sections/Skills'
 
-// Phase 3A: smooth scrolling plus Hero/About/Skills motion. No 3D yet.
+// Phase 4: 3D hero backdrop is lazy-loaded inside Hero; the rest of the page
+// stays a static bundle so text paints before the three.js chunk arrives.
 function App() {
   useSmoothScroll()
 

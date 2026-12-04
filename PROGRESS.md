@@ -10,22 +10,35 @@ Source of truth: `SPEC.md`. Rules: `AGENTS.md`. Keep this file under 200 lines.
 - [x] **Phase 3** — Smooth scroll (Lenis) + section animations, one or two sections at a time (GSAP/ScrollTrigger + Motion)
   - [x] **Phase 3A** — Lenis + ScrollTrigger sync, shared reduced-motion hook, Hero/About/Skills animations — *build + lint pass, headless Chrome verified*
   - [x] **Phase 3B** — Experience, Projects, Education, Contact animations — *build + lint pass, headless Chrome + keyboard verified*
-- [ ] **Phase 4** — 3D hero scene (R3F + drei) with fallback, lazy-loaded
+- [x] **Phase 4** — 3D hero scene (R3F + drei) with fallback, lazy-loaded — *build + lint pass, headless Chrome verified*
 - [ ] **Phase 5** — Responsive, accessibility, reduced-motion, performance pass (Lighthouse 85+ perf / 90+ a11y+SEO mobile)
 - [ ] **Phase 6** — SEO, production build, Vercel + domain checklist (`saiedalmasud.me`)
 
-**Current status:** Phase 3 (A + B) complete, awaiting review. `npm run build` and `npm run lint` pass. Phase 2 is committed on `redesign` (`fa0ed95`); Phase 3 changes are uncommitted.
+**Current status:** Phase 4 complete, awaiting review. `npm run build` and `npm run lint` pass. Phase 3 is committed on `redesign` (`e086f49`); Phase 4 changes are uncommitted.
 
 ## Decisions so far
 
 - Stack per SPEC §2: Vite + React 19 **JavaScript**, Tailwind (Vite plugin), GSAP + ScrollTrigger, Motion, Lenis, React Three Fiber + drei, lucide-react. No backend, no router, **no contact form**.
 - Phase 3A installed: `lenis` 1.3.30, `gsap` 3.15.1, `motion` 14.14.0 (imported from `motion/react`).
+- Phase 4 installed: `three` 0.187.0, `@react-three/fiber` 9.8.2, `@react-three/drei` 10.7.9 (React 19 peers; no external models/textures).
 - Old site is reference for **content and assets only** — not design or code structure.
 - Where SPEC and the old site disagree, SPEC wins (AGENTS.md).
 - **Accent color approved:** `#00D4FF` in dark mode, `#0E7490` in light mode (SPEC §4 requirement satisfied).
 - **DriveFleet links approved and enabled** (replaces the old "hide both buttons" rule): GitHub `https://github.com/SaiedAlMasud/DriveFleet-Client`, Live `https://saied-al-masud-drivefleet.vercel.app/`. SPEC.md updated accordingly.
 - **Typography decided (user):** Space Grotesk for headings, Inter for body, self-hosted via `@fontsource/*` latin subsets (no Google Fonts CDN).
 - Assets copied into `public/` (done, Phase 2): `profile.png`, `recipehub.png`, `drivefleet.png`, `DPA.png`, `SAIED AL MASUD CV.pdf`.
+
+## Phase 4 notes (done)
+
+- **Files:** `src/components/three/{HeroScene,HeroBackdrop,HeroFallback}.jsx`, `src/hooks/useHeroSceneMode.js`, plus `Hero.jsx` (`isolate`/`overflow-hidden` section, content at `z-10`), `index.css` (backdrop mask) and an `App.jsx` comment.
+- **Scene:** 1,400-point particle shell (`drei` `Points` + `PointMaterial`) around a slowly turning wireframe icosahedron; no lights, models or textures. Cursor parallax uses one passive `pointermove` listener with damped rotation/position, skipped on `(hover: none)` touch devices. Accent color comes from the `--accent` CSS token, so dark/light switch the material color (uniforms verified in both themes).
+- **Layering/readability:** backdrop is `pointer-events-none`, absolute and `z-0`; the hero grid is `relative z-10`. A CSS mask keeps the art out of the copy (vertical fix on mobile, horizontal at ≥768px) and a bottom gradient blends it into the next section.
+- **Lazy loading:** `React.lazy` chunk is requested only after `load` + `requestIdleCallback` (600ms fallback), and only when capability checks pass. The static SVG shows immediately and cross-fades into the canvas on its first painted frame. Chunk failure resolves to an empty component (fallback stays); runtime WebGL errors hit an error boundary.
+- **Pause:** `frameloop` is `'always'` only while the hero is in view (IntersectionObserver, 120px margin) and the tab is visible; `'never'` otherwise. Delta is clamped to 0.05s so resuming does not jump.
+- **Static fallback paths:** reduced motion, no WebGL, viewport <768px, `saveData`/2G-3G, `deviceMemory < 4`, `hardwareConcurrency ≤ 2`, and scene/load errors. None of them download the 3D chunk.
+- **DPR:** capped at `[1, 1.5]`; scene renders on the right 62% of the hero on desktop.
+- **Build:** main JS 536.49 kB (179.40 kB gzip), lazy `HeroScene` chunk 922.95 kB (244.15 kB gzip), CSS 23.90 kB (5.54 kB gzip). three/R3F/drei are fully out of the initial bundle. Vite still warns about both chunks; deeper splitting stays in Phase 5.
+- **Verification (headless Chrome + SwiftShader WebGL, production build):** 1440/768/390 × dark/light. Draw-call instrumentation: ~126 draws/700ms live, 0 when the hero is off screen, 0–3 during the tab-hidden transition, resumes on return. DPR at deviceScaleFactor 2 = 1.499. At DOMContentLoaded the h1 is visible with 0 `HeroScene` requests; after idle the chunk loads and the canvas fades in. Reduced motion, 2GB `deviceMemory`, 390px viewport, disabled WebGL and an aborted chunk all keep the static fallback and download no 3D chunk. Cursor parallax changes rendered pixels; theme toggle changes the material color. Hero buttons still click through (backdrop ignores pointer events).
 
 ## Phase 3A notes (done)
 
@@ -38,7 +51,7 @@ Source of truth: `SPEC.md`. Rules: `AGENTS.md`. Keep this file under 200 lines.
 - **Skills:** GSAP depth fly-in (z/y/scale stagger) on first view; Motion pointer tilt on hover (mouse only). GSAP animates the outer wrapper, Motion the inner card, so transforms don't conflict.
 - **Failure safety:** all entrances use `gsap.from` (no permanent hidden state if setup fails); cleanup uses `gsap.context().revert()` / `gsap.matchMedia().revert()`, which also kills ScrollTriggers and restores inline styles.
 - **Verification (headless Chrome, production build):** 1440 and 375 widths, no console errors. Nav links land at 80px, active highlight + progress bar update while scrolling, About pins and highlights, re-clicking About returns to pin start. Reduced-motion emulation: Lenis absent, no pin, tested `opacity: 1` / `transform: none`.
-- **Build note:** single JS chunk is 525 kB (175.8 kB gzip) — Vite warns over 500 kB; address in Phase 5 (code-splitting/lazy 3D).
+- **Build note:** single JS chunk was 525 kB (175.8 kB gzip) — Vite warns over 500 kB; the 3D part is now split in Phase 4, remaining bundle work is Phase 5.
 - No 3D yet (Phase 4); Experience/Projects/Education/Contact animations are Phase 3B.
 
 ## Phase 3B notes (done)
@@ -98,4 +111,4 @@ Source of truth: `SPEC.md`. Rules: `AGENTS.md`. Keep this file under 200 lines.
 
 ## Next step
 
-Phase 4: lazy-loaded 3D hero scene (R3F + drei) with a lightweight fallback for small/low-power devices, keeping page text readable before the 3D bundle loads. Phase 3 is complete; note `<title>` is still "portfolio" — SEO tags come in Phase 6.
+Phase 5: responsive, accessibility, reduced-motion and performance pass (Lighthouse 85+ perf, 90+ a11y/SEO on mobile), including any further code-splitting of the 530 kB main bundle and the 923 kB 3D chunk. Phase 4 is complete; note `<title>` is still "portfolio" — SEO tags come in Phase 6.
