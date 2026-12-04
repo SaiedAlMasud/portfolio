@@ -7,22 +7,51 @@ Source of truth: `SPEC.md`. Rules: `AGENTS.md`. Keep this file under 200 lines.
 - [x] **Phase 0** — Review old site + `AGENTS.md`, create `PROGRESS.md` (documentation only) — *approved*
 - [x] **Phase 1** — Configure existing Vite + React project: Tailwind (Vite plugin), folder structure (`src/components|sections|data|hooks`), data files, theme toggle — *build + lint pass*
 - [x] **Phase 2** — Navbar + all sections as static, responsive layouts — *build + lint pass, screenshots verified 360/768/1440 × dark/light*
-- [ ] **Phase 3** — Smooth scroll (Lenis) + section animations, one or two sections at a time (GSAP/ScrollTrigger + Motion)
+- [x] **Phase 3** — Smooth scroll (Lenis) + section animations, one or two sections at a time (GSAP/ScrollTrigger + Motion)
+  - [x] **Phase 3A** — Lenis + ScrollTrigger sync, shared reduced-motion hook, Hero/About/Skills animations — *build + lint pass, headless Chrome verified*
+  - [x] **Phase 3B** — Experience, Projects, Education, Contact animations — *build + lint pass, headless Chrome + keyboard verified*
 - [ ] **Phase 4** — 3D hero scene (R3F + drei) with fallback, lazy-loaded
 - [ ] **Phase 5** — Responsive, accessibility, reduced-motion, performance pass (Lighthouse 85+ perf / 90+ a11y+SEO mobile)
 - [ ] **Phase 6** — SEO, production build, Vercel + domain checklist (`saiedalmasud.me`)
 
-**Current status:** Phase 2 complete, awaiting review. `npm run build` and `npm run lint` pass. Phase 1 was committed by the user; Phase 2 changes are uncommitted on `redesign`.
+**Current status:** Phase 3 (A + B) complete, awaiting review. `npm run build` and `npm run lint` pass. Phase 2 is committed on `redesign` (`fa0ed95`); Phase 3 changes are uncommitted.
 
 ## Decisions so far
 
 - Stack per SPEC §2: Vite + React 19 **JavaScript**, Tailwind (Vite plugin), GSAP + ScrollTrigger, Motion, Lenis, React Three Fiber + drei, lucide-react. No backend, no router, **no contact form**.
+- Phase 3A installed: `lenis` 1.3.30, `gsap` 3.15.1, `motion` 14.14.0 (imported from `motion/react`).
 - Old site is reference for **content and assets only** — not design or code structure.
 - Where SPEC and the old site disagree, SPEC wins (AGENTS.md).
 - **Accent color approved:** `#00D4FF` in dark mode, `#0E7490` in light mode (SPEC §4 requirement satisfied).
 - **DriveFleet links approved and enabled** (replaces the old "hide both buttons" rule): GitHub `https://github.com/SaiedAlMasud/DriveFleet-Client`, Live `https://saied-al-masud-drivefleet.vercel.app/`. SPEC.md updated accordingly.
 - **Typography decided (user):** Space Grotesk for headings, Inter for body, self-hosted via `@fontsource/*` latin subsets (no Google Fonts CDN).
 - Assets copied into `public/` (done, Phase 2): `profile.png`, `recipehub.png`, `drivefleet.png`, `DPA.png`, `SAIED AL MASUD CV.pdf`.
+
+## Phase 3A notes (done)
+
+- **Files:** `src/hooks/useSmoothScroll.js` (Lenis + ScrollTrigger sync), `src/hooks/useReducedMotion.js` (shared `matchMedia` store), `Hero.jsx`, `About.jsx`, `Skills.jsx`, `App.jsx` (calls the hook), `Section.jsx` (accepts `ref`), `index.css` (Lenis CSS + scroll-behavior rules).
+- **Smooth scroll:** Lenis scrolls the real window, so the Phase 2 scroll progress bar and IntersectionObserver active highlight still work unchanged. GSAP ticker drives `lenis.raf`, `lenis.on('scroll', ScrollTrigger.update)` keeps pins/scrubs in sync. Lenis is destroyed and ticker callbacks/lagSmoothing removed on unmount.
+- **Anchors:** custom delegated click handler (not Lenis `anchors`) scrolls to the element's untransformed `offsetTop` (pin-spacer aware), offset `80px`, and pushes the hash. Fixes links landing mid-pin after About is released.
+- **Reduced motion:** `useReducedMotion` guards Lenis and every animation. With `reduce`: no `.lenis` class, no pin/parallax/GSAP transforms, content at full opacity.
+- **Hero:** staggered name/title/copy/buttons/socials reveal, photo fade/scale, then scrub parallax (text 5%, photo 10%). Transform/opacity only.
+- **About:** desktop ≥1024 pin (`end: '+=120%'`) with word-by-word opacity highlight + photo depth; below 1024 no pin, simple rise reveal. Copy is split into word spans at render, not changed. Pinning disabled on mobile/tablet.
+- **Skills:** GSAP depth fly-in (z/y/scale stagger) on first view; Motion pointer tilt on hover (mouse only). GSAP animates the outer wrapper, Motion the inner card, so transforms don't conflict.
+- **Failure safety:** all entrances use `gsap.from` (no permanent hidden state if setup fails); cleanup uses `gsap.context().revert()` / `gsap.matchMedia().revert()`, which also kills ScrollTriggers and restores inline styles.
+- **Verification (headless Chrome, production build):** 1440 and 375 widths, no console errors. Nav links land at 80px, active highlight + progress bar update while scrolling, About pins and highlights, re-clicking About returns to pin start. Reduced-motion emulation: Lenis absent, no pin, tested `opacity: 1` / `transform: none`.
+- **Build note:** single JS chunk is 525 kB (175.8 kB gzip) — Vite warns over 500 kB; address in Phase 5 (code-splitting/lazy 3D).
+- No 3D yet (Phase 4); Experience/Projects/Education/Contact animations are Phase 3B.
+
+## Phase 3B notes (done)
+
+- **Files:** `Experience.jsx`, `Projects.jsx`, `Education.jsx`, `Contact.jsx`, plus a `scrollToY()` helper exported from `useSmoothScroll.js` and a `.no-scrollbar` utility in `index.css`.
+- **Experience:** accent timeline line drawn with scrubbed `scaleY` (transform origin top); card slides in from the right via `gsap.from`.
+- **Projects:** desktop ≥1024 pins the section and translates the track from `0` to `-(scrollWidth - clientWidth)` with horizontal image parallax (x + 1.1 scale). Below 1024 it is a normal vertical stack with card rise and per-image y/scale parallax. The viewport keeps `overflow-x-auto` with a hidden scrollbar as a fallback if the pin setup ever fails.
+- **Keyboard:** all 4 project links are real anchors. On the pinned desktop layout a `focusin` handler centres the focused card by scrolling to the matching pin progress through the Lenis-aware `scrollToY()` (custom `portfolio:scroll-to` event, native fallback). Verified with real Tab presses.
+- **Education:** staggered flip/rise reveal (`rotationX` + y + opacity) across the timeline and side blocks.
+- **Contact:** heading scale/y reveal plus staggered cards; Motion magnetic pull (max 6px) on the three link cards, mouse only; the Location card stays static.
+- **Limits:** pin/parallax/magnetic are all disabled under reduced motion; with reduced motion the desktop Projects section also falls back to the vertical stack via `motion-safe:` classes. Projects never pins below 1024px; entrances use `gsap.from`; cleanup via `gsap.context()` / `gsap.matchMedia()` revert. Anchors to pinned sections still resolve to their untransformed document position.
+- **Verification (headless Chrome, production build):** 1440 + 375, no console errors. Projects pins and translates, Tab reveals off-screen project links, nav anchors still land at 80px, Education/Experience/Contact animate in, magnetic offset resets, reduced-motion has no Lenis/pin/transforms, mobile projects stack with no horizontal overflow.
+- Bundle 529 kB (176.7 kB gzip); Phase 5 still owns splitting/performance.
 
 ## Phase 2 notes (done)
 
@@ -69,4 +98,4 @@ Source of truth: `SPEC.md`. Rules: `AGENTS.md`. Keep this file under 200 lines.
 
 ## Next step
 
-Phase 3: install Lenis + GSAP + Motion, wire smooth scroll, then add section animations two at a time (start with Hero + About), keeping the `prefers-reduced-motion` guard in mind. Note: `<title>` is still "portfolio" — SEO tags come in Phase 6.
+Phase 4: lazy-loaded 3D hero scene (R3F + drei) with a lightweight fallback for small/low-power devices, keeping page text readable before the 3D bundle loads. Phase 3 is complete; note `<title>` is still "portfolio" — SEO tags come in Phase 6.
