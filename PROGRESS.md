@@ -11,10 +11,10 @@ Source of truth: `SPEC.md`. Rules: `AGENTS.md`. Keep this file under 200 lines.
   - [x] **Phase 3A** — Lenis + ScrollTrigger sync, shared reduced-motion hook, Hero/About/Skills animations — *build + lint pass, headless Chrome verified*
   - [x] **Phase 3B** — Experience, Projects, Education, Contact animations — *build + lint pass, headless Chrome + keyboard verified*
 - [x] **Phase 4** — 3D hero scene (R3F + drei) with fallback, lazy-loaded — *build + lint pass, headless Chrome verified*
-- [ ] **Phase 5** — Responsive, accessibility, reduced-motion, performance pass (Lighthouse 85+ perf / 90+ a11y+SEO mobile)
+- [x] **Phase 5** — Responsive, accessibility, reduced-motion, performance pass (Lighthouse 85+ perf / 90+ a11y+SEO mobile) — *Lighthouse 100/100/100/100 mobile and desktop, build + lint pass*
 - [ ] **Phase 6** — SEO, production build, Vercel + domain checklist (`saiedalmasud.me`)
 
-**Current status:** Phase 4 complete, awaiting review. `npm run build` and `npm run lint` pass. Phase 3 is committed on `redesign` (`e086f49`); Phase 4 changes are uncommitted.
+**Current status:** Phase 5 complete, awaiting review. `npm run build` and `npm run lint` pass. Phase 4 is committed on `redesign` (`851b5b8`); Phase 5 changes are uncommitted.
 
 ## Decisions so far
 
@@ -27,6 +27,21 @@ Source of truth: `SPEC.md`. Rules: `AGENTS.md`. Keep this file under 200 lines.
 - **DriveFleet links approved and enabled** (replaces the old "hide both buttons" rule): GitHub `https://github.com/SaiedAlMasud/DriveFleet-Client`, Live `https://saied-al-masud-drivefleet.vercel.app/`. SPEC.md updated accordingly.
 - **Typography decided (user):** Space Grotesk for headings, Inter for body, self-hosted via `@fontsource/*` latin subsets (no Google Fonts CDN).
 - Assets copied into `public/` (done, Phase 2): `profile.png`, `recipehub.png`, `drivefleet.png`, `DPA.png`, `SAIED AL MASUD CV.pdf`.
+
+## Phase 5 notes (done)
+
+- **Lighthouse (production build via `npm run preview`; real runs, not estimates):**
+  - Mobile before **94 / 100 / 100 / 83** (perf/a11y/best-practices/SEO), LCP 2.8 s, TBT 140 ms, 1,990 KiB → after **100 / 100 / 100 / 100**, LCP 1.1 s, TBT 70–80 ms, 334 KiB.
+  - Desktop before **100 / 96 / 100 / 83** (About contrast failed), LCP 0.7 s, 3,007 KiB → after **100 / 100 / 100 / 100**, LCP 0.3 s, TBT 20 ms, 562 KiB.
+  - A few points of run-to-run variance: earlier after-change mobile runs scored 99 and 96; the final run scored 100. Every run was above the SPEC §5 targets.
+- **Bundle:** entry chunk 536 kB → 41.4 kB (13.4 kB gzip). Initial JS is now ~485 kB min / ~164 kB gzip across five cacheable chunks: react 218.2 (68.2 gzip), gsap 113.3 (44.5), motion 89.4 (31.9), lenis 22.2 (6.2), app 41.4 (13.4). three/R3F/drei remain fully lazy (HeroScene + three-vendor only load after idle). `chunkSizeWarningLimit` was not changed and the build is warning-free.
+- **Splitting:** Rolldown `build.rolldownOptions.output.codeSplitting.groups` in `vite.config.js` for react/gsap/motion/lenis, plus `three-vendor` with `maxSize: 420000`. Motion `motion.*` components were replaced with `m.*`, and `LazyMotion features={domAnimation}` was added in `App.jsx` — `m` does not apply spring styles without it. This cut the Motion chunk from 141.0 kB to 89.4 kB (47.4 → 31.9 gzip).
+- **Images:** `profile.webp` (13.4 kB) and 640/1280 WebP versions of all three project screenshots; explicit `width`/`height`, `srcSet`/`sizes`, `loading="lazy"` below the fold, and a hero `preload` + `fetchpriority="high"`. Project PNGs no longer ship in the initial page weight (~2.5 MB → ~260 kB); originals stay in `public/` for future social images.
+- **Accessibility:** About un-highlighted words are now 0.6 opacity of `text-text` instead of 0.3 of muted: measured 6.66:1 dark / 4.81:1 light. Added a keyboard skip link (`data-skip-link`) that focuses `<main id="main-content" tabIndex={-1}>`; the mobile menu focuses its first link on open and returns focus to the toggle on Escape and on link activation. Pinned project links are scrolled into view when focused. Automated scan checked 102 text nodes per theme with 0 AA failures; heading order H1 → H2 → H3 verified.
+- **Layout:** no horizontal overflow at 360, 768, 1024, 1366 and 1440 px. Fixed a 768 px overflow (Experience timeline card) with `overflow-x-clip` on App and Experience. About's pinned photo is capped at `max-h-[calc(100vh_-_20rem)]`: section is 602 px tall at 1366×650 (was 828) and 720 px at 1024×768; Projects pin is 603 px. No animations were removed.
+- **Reduced motion:** global `prefers-reduced-motion` CSS guard for transitions/hover, on top of the existing JS checks. Verified: no Lenis class, no pins, content at full opacity, no 3D chunk request.
+- **Verification:** headless Chrome + CDP at 360/768/1024/1440/1366×650, both themes, real Tab/Enter/Escape events, `.webp` `currentSrc` after scrolling, and live pointer-move tests of the Skills tilt and Contact magnetic effects. `npm run lint` and `npm run build` pass.
+- **Phase 6 leftovers (SEO scope):** `<title>` is still "portfolio", and canonical, OG/Twitter tags with absolute `https://saiedalmasud.me` URLs/images, `sitemap.xml` and final social-preview images are not done yet. `meta description` and `robots.txt` were added now only to satisfy the Phase 5 SEO target.
 
 ## Phase 4 notes (done)
 
@@ -111,4 +126,4 @@ Source of truth: `SPEC.md`. Rules: `AGENTS.md`. Keep this file under 200 lines.
 
 ## Next step
 
-Phase 5: responsive, accessibility, reduced-motion and performance pass (Lighthouse 85+ perf, 90+ a11y/SEO on mobile), including any further code-splitting of the 530 kB main bundle and the 923 kB 3D chunk. Phase 4 is complete; note `<title>` is still "portfolio" — SEO tags come in Phase 6.
+Phase 6: SEO, production build and deployment checklist. Start with the real `<title>`, canonical URL, OG/Twitter tags (absolute `https://saiedalmasud.me` URLs and images), sitemap, and final social-preview images. Then the Vercel + custom-domain checklist from SPEC §7. Phase 5 is complete and the working tree holds the uncommitted Phase 5 changes.

@@ -36,7 +36,10 @@ export default function About() {
 
       tl.fromTo(
         '[data-about-word]',
-        { opacity: 0.3 },
+        // 0.6 of the main text colour keeps every un-highlighted word above
+        // the 4.5:1 contrast ratio in both themes (0.3 of the muted colour
+        // measured 1.73:1 and failed Lighthouse on desktop).
+        { opacity: 0.6 },
         { opacity: 1, stagger: 0.18, duration: 0.4, ease: 'none' },
       ).fromTo(
         '[data-about-photo]',
@@ -83,14 +86,18 @@ export default function About() {
       <div className="grid items-center gap-10 md:grid-cols-2">
         <img
           data-about-photo
-          src="/profile.png"
+          src="/profile.webp"
           alt="Saied Al Masud"
-          width={640}
-          height={640}
+          width={460}
+          height={460}
           loading="lazy"
-          className="w-full max-w-xs rounded-3xl border border-border object-cover sm:max-w-sm md:max-w-none"
+          decoding="async"
+          // On a short laptop the pinned section must not grow taller than the
+          // viewport (it was 828px tall on a 650px screen). Capping the photo
+          // keeps the whole story visible while it is pinned.
+          className="w-full max-w-xs rounded-3xl border border-border object-cover sm:max-w-sm md:max-w-none lg:max-h-[calc(100vh_-_20rem)]"
         />
-        <p data-about-text className="text-lg leading-relaxed text-text-muted">
+        <p data-about-text className="text-lg leading-relaxed text-text">
           {words.map((word, index) => (
             <span key={`${word}-${index}`} data-about-word className="inline">
               {word}

@@ -107,3 +107,38 @@
     }
   }
 }
+
+/* Keyboard-only skip link: off-screen until it receives focus. */
+@layer components {
+  .skip-link {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 100;
+    border-radius: 9999px;
+    background-color: var(--accent);
+    color: var(--accent-contrast);
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+}
+
+/* Belt-and-braces reduced-motion guard for CSS transitions (the JS-driven
+   animations already read useReducedMotion). Keeps the page completely still
+   for users who opt out: no cross-fades, hovers or smooth scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

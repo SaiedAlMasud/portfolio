@@ -77,7 +77,8 @@ export const projects = [
     tech: ['Next.js', 'MongoDB', 'Better Auth', 'Stripe', 'Tailwind CSS'],
     github: 'https://github.com/SaiedAlMasud/RecipeHub-Client',
     live: 'https://recipehub-saied-al-masud.vercel.app/',
-    image: '/recipehub.png',
+    image: '/recipehub-1280.webp',
+    imageSmall: '/recipehub-640.webp',
   },
   {
     name: 'DriveFleet',
@@ -87,7 +88,8 @@ export const projects = [
     tech: ['Next.js', 'MongoDB', 'JWT', 'Better Auth', 'Framer Motion'],
     github: 'https://github.com/SaiedAlMasud/DriveFleet-Client',
     live: 'https://saied-al-masud-drivefleet.vercel.app/',
-    image: '/drivefleet.png',
+    image: '/drivefleet-1280.webp',
+    imageSmall: '/drivefleet-640.webp',
   },
   {
     name: 'Doctor Appointment System',
@@ -98,7 +100,8 @@ export const projects = [
     // SPEC §6: no project-specific link yet — hide the button.
     github: null,
     live: null,
-    image: '/DPA.png',
+    image: '/DPA-1280.webp',
+    imageSmall: '/DPA-640.webp',
   },
 ]
 

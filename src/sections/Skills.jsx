@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { motion, useSpring } from 'motion/react'
+import { m, useSpring } from 'motion/react'
 import Section from '../components/ui/Section'
 import { skills } from '../data/site'
 import { useReducedMotion } from '../hooks/useReducedMotion'
@@ -30,7 +30,7 @@ function SkillCard({ group }) {
   }
 
   return (
-    <motion.div
+    <m.div
       onPointerMove={handlePointerMove}
       onPointerLeave={resetTilt}
       style={{ rotateX, rotateY, transformPerspective: 900 }}
@@ -47,7 +47,7 @@ function SkillCard({ group }) {
           </li>
         ))}
       </ul>
-    </motion.div>
+    </m.div>
   )
 }
 

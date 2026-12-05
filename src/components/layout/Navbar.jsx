@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Download, Menu, X } from 'lucide-react'
 import { navLinks, resume, site } from '../../data/site'
 import ThemeToggle from '../ui/ThemeToggle'
@@ -9,6 +9,8 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [active, setActive] = useState('')
   const [progress, setProgress] = useState(0)
+  const menuRef = useRef(null)
+  const toggleRef = useRef(null)
 
   useEffect(() => {
     const sections = ['hero', ...navLinks.map((link) => link.href.slice(1))]
@@ -41,12 +43,25 @@ export default function Navbar() {
 
   useEffect(() => {
     if (!menuOpen) return undefined
+
+    // Move focus into the disclosure menu so keyboard users land on its first
+    // link instead of tabbing through the hidden page behind it.
+    menuRef.current?.querySelector('a')?.focus({ preventScroll: true })
+
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') setMenuOpen(false)
+      if (event.key !== 'Escape') return
+      setMenuOpen(false)
+      // The menu unmounts, so return focus to the control that opened it.
+      toggleRef.current?.focus({ preventScroll: true })
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [menuOpen])
+
+  const closeMenu = () => {
+    setMenuOpen(false)
+    toggleRef.current?.focus({ preventScroll: true })
+  }
 
   const linkClass = (isActive) =>
     `text-sm transition-colors ${
@@ -88,6 +103,7 @@ export default function Navbar() {
           </a>
           <ThemeToggle />
           <button
+            ref={toggleRef}
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
             aria-expanded={menuOpen}
@@ -106,6 +122,7 @@ export default function Navbar() {
 
       {menuOpen && (
         <div
+          ref={menuRef}
           id="mobile-menu"
           className="absolute inset-x-0 top-full border-b border-border bg-bg px-6 pb-6 pt-2 lg:hidden"
         >
@@ -114,7 +131,7 @@ export default function Navbar() {
               <li key={link.href}>
                 <a
                   href={link.href}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={closeMenu}
                   aria-current={active === link.href.slice(1) ? 'true' : undefined}
                   className={`block rounded-lg px-3 py-3 text-base ${
                     active === link.href.slice(1)
@@ -130,7 +147,7 @@ export default function Navbar() {
               <a
                 href={resume.href}
                 download
-                onClick={() => setMenuOpen(false)}
+                onClick={closeMenu}
                 className="mt-2 flex items-center gap-2 rounded-lg bg-accent px-3 py-3 text-base font-medium text-accent-contrast"
               >
                 <Download size={16} aria-hidden="true" />

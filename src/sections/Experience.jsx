@@ -50,7 +50,7 @@ export default function Experience() {
   }, [reducedMotion])
 
   return (
-    <Section id="experience" ref={root}>
+    <Section id="experience" ref={root} className="overflow-x-clip">
       <div className="relative">
         <span
           data-experience-line

@@ -109,10 +109,12 @@ export default function Hero() {
         <div className="mx-auto w-full max-w-md">
           <img
             data-hero-photo
-            src="/profile.png"
+            src="/profile.webp"
             alt={hero.name}
-            width={640}
-            height={640}
+            width={460}
+            height={460}
+            fetchPriority="high"
+            decoding="async"
             className="w-full rounded-3xl border border-border object-cover"
           />
         </div>

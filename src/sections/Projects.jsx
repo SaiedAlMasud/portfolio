@@ -49,32 +49,44 @@ export default function Projects() {
       // Keyboard/screen-reader focus can land on a card that is outside the
       // clipped viewport. Move the page to the pin progress that reveals it,
       // so every project link can be seen when focused.
+      let focusFrame = 0
       const onFocusIn = (event) => {
         const card =
           event.target instanceof Element ? event.target.closest('[data-project-card]') : null
         if (!card) return
 
-        const total = distance()
-        if (total <= 0) return
+        // Focusing an off-screen link makes the browser scroll the fallback
+        // overflow-x container, which fights the pinned track transform. Wait
+        // for that scroll, reset it, then align the pin.
+        cancelAnimationFrame(focusFrame)
+        focusFrame = requestAnimationFrame(() => {
+          const total = distance()
+          if (total <= 0) return
 
-        const viewportRect = viewport.getBoundingClientRect()
-        const cardRect = card.getBoundingClientRect()
-        const offscreen = cardRect.left < viewportRect.left || cardRect.right > viewportRect.right
-        if (!offscreen) return
+          const scrollTrigger = tl.scrollTrigger
+          if (!scrollTrigger) return
 
-        const scrollTrigger = tl.scrollTrigger
-        if (!scrollTrigger) return
+          viewport.scrollLeft = 0
 
-        const trackRect = track.getBoundingClientRect()
-        const cardCenter = cardRect.left - trackRect.left + cardRect.width / 2
-        const targetX = Math.min(Math.max(cardCenter - viewport.clientWidth / 2, 0), total)
-        const targetScroll =
-          scrollTrigger.start + (targetX / total) * (scrollTrigger.end - scrollTrigger.start)
-        scrollToY(targetScroll)
+          const viewportRect = viewport.getBoundingClientRect()
+          const cardRect = card.getBoundingClientRect()
+          const offscreen = cardRect.left < viewportRect.left || cardRect.right > viewportRect.right
+          if (!offscreen) return
+
+          const trackRect = track.getBoundingClientRect()
+          const cardCenter = cardRect.left - trackRect.left + cardRect.width / 2
+          const targetX = Math.min(Math.max(cardCenter - viewport.clientWidth / 2, 0), total)
+          const targetScroll =
+            scrollTrigger.start + (targetX / total) * (scrollTrigger.end - scrollTrigger.start)
+          scrollToY(targetScroll)
+        })
       }
 
       viewport.addEventListener('focusin', onFocusIn)
-      return () => viewport.removeEventListener('focusin', onFocusIn)
+      return () => {
+        viewport.removeEventListener('focusin', onFocusIn)
+        cancelAnimationFrame(focusFrame)
+      }
     })
 
     // Mobile/tablet: normal vertical stack with a light rise + image parallax.
@@ -131,8 +143,11 @@ export default function Projects() {
               <img
                 data-project-image
                 src={project.image}
+                srcSet={`${project.imageSmall} 640w, ${project.image} 1280w`}
+                sizes="(min-width: 1024px) 340px, 100vw"
                 alt={project.name}
                 loading="lazy"
+                decoding="async"
                 width={1280}
                 height={720}
                 className="aspect-video w-full object-cover motion-safe:lg:aspect-auto motion-safe:lg:w-1/2 motion-safe:lg:self-stretch"

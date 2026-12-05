@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Mail, MapPin } from 'lucide-react'
-import { motion, useSpring } from 'motion/react'
+import { m, useSpring } from 'motion/react'
 import Section from '../components/ui/Section'
 import { contact } from '../data/site'
 import { GitHubIcon, LinkedInIcon } from '../components/ui/SocialIcons'
@@ -48,17 +48,17 @@ function ContactItem({ entry }) {
 
   if (!entry.href) {
     return (
-      <motion.div
+      <m.div
         style={{ x, y }}
         className="flex h-full items-center gap-4 rounded-2xl border border-border bg-bg-soft p-6"
       >
         {body}
-      </motion.div>
+      </m.div>
     )
   }
 
   return (
-    <motion.a
+    <m.a
       href={entry.href}
       {...(entry.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}
       onPointerMove={handlePointerMove}
@@ -67,7 +67,7 @@ function ContactItem({ entry }) {
       className="flex h-full items-center gap-4 rounded-2xl border border-border bg-bg-soft p-6 transition-colors hover:border-accent"
     >
       {body}
-    </motion.a>
+    </m.a>
   )
 }
 

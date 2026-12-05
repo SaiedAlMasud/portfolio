@@ -99,6 +99,11 @@ export function useSmoothScroll() {
       }
       if (!target) return
 
+      // Skip links must move keyboard focus as well as the viewport.
+      if (link.hasAttribute('data-skip-link')) {
+        target.focus({ preventScroll: true })
+      }
+
       event.preventDefault()
       lenis.scrollTo(Math.max(0, getDocumentTop(target) - NAV_OFFSET))
       if (window.location.hash !== hash) {
