@@ -12,9 +12,10 @@ Source of truth: `SPEC.md`. Rules: `AGENTS.md`. Keep this file under 200 lines.
   - [x] **Phase 3B** — Experience, Projects, Education, Contact animations — *build + lint pass, headless Chrome + keyboard verified*
 - [x] **Phase 4** — 3D hero scene (R3F + drei) with fallback, lazy-loaded — *build + lint pass, headless Chrome verified*
 - [x] **Phase 5** — Responsive, accessibility, reduced-motion, performance pass (Lighthouse 85+ perf / 90+ a11y+SEO mobile) — *Lighthouse 100/100/100/100 mobile and desktop, build + lint pass*
-- [x] **Phase 6** — SEO, production build, Vercel + domain checklist (`saiedalmasud.me`) — *Lighthouse 96–99/100/100/100 mobile, 100/100/100/100 desktop; build + lint pass; links checked*
+- [x] **Phase 6** — SEO, production build, Vercel + domain checklist (`saied-al-masud-portfolio.vercel.app`) — *Lighthouse 96–99/100/100/100 mobile, 100/100/100/100 desktop; build + lint pass; links checked*
+- [x] **Post-Phase 6** — Vercel URL switch, GitHub Actions CI/CD, Vitest smoke tests — *lint, 14 tests and build pass*
 
-**Current status:** Phase 6 complete, awaiting review. `npm run build` and `npm run lint` pass. Phase 5 is committed on `redesign` (`0e90c4a`); Phase 6 changes are uncommitted.
+**Current status:** Post-Phase 6 update complete, awaiting review. `npm run lint`, `npm test` (14 tests) and `npm run build` pass on `redesign`. The URL switch and CI/CD changes are uncommitted; nothing has been pushed, merged or deployed.
 
 ## Decisions so far
 
@@ -28,14 +29,23 @@ Source of truth: `SPEC.md`. Rules: `AGENTS.md`. Keep this file under 200 lines.
 - **Typography decided (user):** Space Grotesk for headings, Inter for body, self-hosted via `@fontsource/*` latin subsets (no Google Fonts CDN).
 - Assets copied into `public/` (done, Phase 2): `profile.png`, `recipehub.png`, `drivefleet.png`, `DPA.png`, `SAIED AL MASUD CV.pdf`.
 
+## Post-Phase 6: Vercel URL switch and CI/CD (done)
+
+- **URL switch:** canonical, OG, Twitter, `sitemap.xml`, `robots.txt`, `SPEC.md`, `src/data/site.js` and `DEPLOYMENT.md` now use `https://saied-al-masud-portfolio.vercel.app`. The social preview image was regenerated at 1200×630 with the new URL (no old domain in the artwork). `DEPLOYMENT.md` now describes replacing the old site inside the same Vercel project, so there is no DNS or custom-domain step.
+- **CI/CD:** `.github/workflows/deploy.yml` runs on push to `main` (plus `workflow_dispatch`): Node 22 with npm cache → `npm ci` → `npm run lint` → `npm test` → `vercel pull` → `vercel build --prod` → `vercel deploy --prebuilt --prod` → curl check of the live URL with a title assertion. A concurrency group prevents overlapping production deploys.
+- **Secrets:** `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` are referenced only as `${{ secrets.* }}`; no values are stored in the repo. `.vercel/` is in `.gitignore`.
+- **Auto-deploy off:** `vercel.json` sets `git.deploymentEnabled: false`, so Vercel's Git integration does not create a second deployment on every push; only the Action deploys.
+- **Tests:** Vitest 5.1.2 (`npm test`, `tests/smoke.test.js`, 14 tests) covers the section data and education dates, the canonical/OG/Twitter URLs and absence of the retired domain, sitemap/robots, the 1200×630 OG image, the CV PDF, `.gitignore`, `vercel.json` and the workflow steps/secrets.
+- **Verification:** `npm run lint`, `npm test` and `npm run build` pass. No push, merge or deploy was performed.
+
 ## Phase 6 notes (done)
 
-- **SEO (`index.html`):** title "Saied Al Masud | Full-Stack Developer", meta description, canonical `https://saiedalmasud.me/`, Open Graph (type, site name, URL, title, description, 1200×630 image with type/width/height/alt, locale), Twitter `summary_large_image` with title/description/image/alt, author and theme-color. Every image URL is absolute.
+- **SEO (`index.html`):** title "Saied Al Masud | Full-Stack Developer", meta description, canonical `https://saied-al-masud-portfolio.vercel.app/` (switched from the planned custom domain in the follow-up), Open Graph (type, site name, URL, title, description, 1200×630 image with type/width/height/alt, locale), Twitter `summary_large_image` with title/description/image/alt, author and theme-color. Every image URL is absolute.
 - **New public files:** `og-image.png` (1200×630, 219 kB) composed in headless Chrome from `profile.webp`, the site's Space Grotesk/Inter fonts and the hero copy; `favicon.svg` replaced the Vite starter with a branded cyan "S" mark; `sitemap.xml` contains the single canonical URL with `lastmod` 2026-12-05; `robots.txt` now points to the sitemap.
 - **Education:** BSc period changed from "2022 to Present" to "2022 to 2026" in `src/data/site.js` and `SPEC.md`. No other current-student wording remains in the site (the only "Students" match is the ESAB organisation name).
 - **Link check (production build):** 25 anchors, all 11 in-page targets exist. The CV `/SAIED AL MASUD CV.pdf` returns 200 `application/pdf` (121,392 bytes); robots, sitemap, OG image, favicon and WebP assets all return 200 with correct content types. External: GitHub profile, DriveFleet repo and DriveFleet live 200; LinkedIn returns 999 to automated clients (valid profile URL); RecipeHub's old GitHub URL was a 404 and was corrected to the verified `RecipeHub---Client` repo (200). Direct requests to the RecipeHub live URL timed out from this sandbox, but the site is live when read through an external reader — confirm it from a normal network before launch.
 - **Lighthouse (production preview):** mobile **96–99 / 100 / 100 / 100** across runs (LCP 1.0–1.1 s, TBT 120–210 ms, CLS 0), desktop **100 / 100 / 100 / 100** (LCP 0.3 s, TBT 50 ms). SEO audits `document-title`, `meta-description`, `canonical` and `robots-txt` all pass; no accessibility or best-practice failures.
-- **Deployment:** `DEPLOYMENT.md` documents Vercel build settings (Vite preset, `npm ci`, `npm run build`, output `dist`, Node 22.x), moving from the old static project via a new project and preview before the domain swap, apex/`www` DNS + HTTPS, post-deploy link/OG/Search Console checks and rollback. Nothing was pushed, merged or deployed.
+- **Deployment:** `DEPLOYMENT.md` documents Vercel build settings (Vite preset, `npm ci`, `npm run build`, output `dist`, Node 22.x), link/OG/Search Console checks and rollback. The original domain-swap plan was replaced by the CI/CD and same-URL deployment update above.
 
 ## Phase 5 notes (done)
 
@@ -50,7 +60,7 @@ Source of truth: `SPEC.md`. Rules: `AGENTS.md`. Keep this file under 200 lines.
 - **Layout:** no horizontal overflow at 360, 768, 1024, 1366 and 1440 px. Fixed a 768 px overflow (Experience timeline card) with `overflow-x-clip` on App and Experience. About's pinned photo is capped at `max-h-[calc(100vh_-_20rem)]`: section is 602 px tall at 1366×650 (was 828) and 720 px at 1024×768; Projects pin is 603 px. No animations were removed.
 - **Reduced motion:** global `prefers-reduced-motion` CSS guard for transitions/hover, on top of the existing JS checks. Verified: no Lenis class, no pins, content at full opacity, no 3D chunk request.
 - **Verification:** headless Chrome + CDP at 360/768/1024/1440/1366×650, both themes, real Tab/Enter/Escape events, `.webp` `currentSrc` after scrolling, and live pointer-move tests of the Skills tilt and Contact magnetic effects. `npm run lint` and `npm run build` pass.
-- **Phase 6 leftovers (all completed in Phase 6):** `<title>` was still "portfolio", and canonical, OG/Twitter tags with absolute `https://saiedalmasud.me` URLs/images, `sitemap.xml` and the social-preview image were not done. `meta description` and `robots.txt` were added in Phase 5 only to satisfy the SEO target.
+- **Phase 6 leftovers (all completed in Phase 6):** `<title>` was still "portfolio", and canonical, OG/Twitter tags with absolute URLs/images, `sitemap.xml` and the social-preview image were not done. `meta description` and `robots.txt` were added in Phase 5 only to satisfy the SEO target.
 
 ## Phase 4 notes (done)
 
@@ -119,7 +129,7 @@ Source of truth: `SPEC.md`. Rules: `AGENTS.md`. Keep this file under 200 lines.
 - **Old tech:** vanilla JS, AOS, GSAP 3.12.5 CDN, Typed.js, Vanilla Tilt, EmailJS, canvas particles, custom cursor. New build keeps GSAP/ScrollTrigger but replaces AOS/Typed/Tilt/EmailJS with Motion + R3F.
 - **Old theme:** dark-only, slate `#0F172A`, accent cyan `#00D4FF` + indigo gradient, fonts Inter + Space Grotesk (Google Fonts). SPEC wants soft-black `#121214` dark, off-white light, one accent, no flash of wrong theme.
 - **Old CSS has no `prefers-reduced-motion` support** — SPEC §5 requires it; must be added from scratch.
-- **Old SEO gaps:** `og:url` points to `saiedalmasud.dev` (SPEC: `saiedalmasud.me`); og/twitter images are relative paths (SPEC: absolute URLs); no canonical, no favicon file (inline SVG data URI), no robots/sitemap.
+- **Old SEO gaps:** `og:url` points to `saiedalmasud.dev` (SPEC: the Vercel deployment URL); og/twitter images are relative paths (SPEC: absolute URLs); no canonical, no favicon file (inline SVG data URI), no robots/sitemap.
 - **Projects in old HTML:** RecipeHub, DriveFleet, Doctor Appointment System (live); QurbaniHat and Game Mart are commented out. Modal data in `js/script.js` holds DriveFleet links — **approved for use** (see Decisions).
 - Old `js/script.js` contains EmailJS service/template/public keys. SPEC has no contact form — **do not copy these credentials**.
 - Old hero/about copy says "CSE undergraduate", "Available for Internship" — outdated vs SPEC (now Trainee Software Engineer at Pridesys IT Ltd, Oct–Dec 2026).
@@ -135,4 +145,4 @@ Source of truth: `SPEC.md`. Rules: `AGENTS.md`. Keep this file under 200 lines.
 
 ## Next step
 
-Review the Phase 6 changes, then commit them. After that, merge to `main` and follow `DEPLOYMENT.md` for the Vercel project, domain move and post-deploy checks. Nothing has been pushed, merged or deployed yet.
+Review and commit the post-Phase 6 changes, then add the three Vercel secrets in GitHub. Pushing/merging to `main` triggers `.github/workflows/deploy.yml`; confirm the live-URL check and the post-deploy list in `DEPLOYMENT.md`. Nothing has been pushed, merged or deployed yet.

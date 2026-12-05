@@ -4,9 +4,8 @@
 export const site = {
   name: 'Saied Al Masud',
   title: 'Full-Stack Developer',
-  // Canonical domain for canonical + Open Graph URLs (SPEC §1) — used in Phase 6.
-  url: 'https://saiedalmasud.me',
-  oldSiteUrl: 'https://saied-al-masud-portfolio.vercel.app/',
+  // Canonical deployment URL for canonical + Open Graph tags (SPEC §1).
+  url: 'https://saied-al-masud-portfolio.vercel.app',
   location: 'Dhaka, Bangladesh',
 }
 

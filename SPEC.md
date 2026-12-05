@@ -12,8 +12,7 @@ Follow the working rules in `AGENTS.md`. Your context window is 200K tokens, so 
 ## 1. Goal
 A single-page portfolio presenting me as a **Full-Stack Developer (React + Spring Boot)** with working knowledge of Docker and AWS. Audience: recruiters and clients.
 
-- Old site: https://saied-al-masud-portfolio.vercel.app/
-- Final domain: https://saiedalmasud.me (use for canonical and Open Graph URLs)
+- Old site and deployment URL: https://saied-al-masud-portfolio.vercel.app/ (the redesign replaces the old site at the same URL; use for canonical and Open Graph URLs)
 - Hosting: Vercel
 
 ## 2. Stack
