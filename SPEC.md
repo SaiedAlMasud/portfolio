@@ -96,7 +96,7 @@ About, Skills, Experience, Projects, Education, Contact, theme toggle, Resume bu
 1. **RecipeHub** (Full Stack, Recipe Platform)
    - A full-stack recipe sharing platform with authentication, premium membership, Stripe payments, recipe likes, reporting system, and an admin dashboard.
    - Next.js, MongoDB, Better Auth, Stripe, Tailwind CSS
-   - GitHub: https://github.com/SaiedAlMasud/RecipeHub-Client
+   - GitHub: https://github.com/SaiedAlMasud/RecipeHub---Client
    - Live: https://recipehub-saied-al-masud.vercel.app/
 2. **DriveFleet** (Full Stack, SaaS)
    - Full-stack car rental platform with search & filter, booking management, and separate dashboards for owners and renters.
@@ -109,7 +109,7 @@ About, Skills, Experience, Projects, Education, Contact, theme toggle, Resume bu
    - No project-specific link yet: hide the button.
 
 ### Education and more
-- BSc in Computer Science & Engineering, AIUB, Dhaka. 2022 to Present. CGPA 3.60 / 4.00
+- BSc in Computer Science & Engineering, AIUB, Dhaka. 2022 to 2026. CGPA 3.60 / 4.00
 - HSC (Science), Gazipur Cantonment College, 2021. GPA 5.00 / 5.00
 - SSC (Science), Rani Bilashmoni Govt Boys High School, 2019. GPA 5.00 / 5.00
 - Certifications: Complete Web Development Course (Batch-13, Programming Hero); AI/ML Fundamentals (Udemy)

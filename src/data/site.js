@@ -75,7 +75,7 @@ export const projects = [
     description:
       'A full-stack recipe sharing platform with authentication, premium membership, Stripe payments, recipe likes, reporting system, and an admin dashboard.',
     tech: ['Next.js', 'MongoDB', 'Better Auth', 'Stripe', 'Tailwind CSS'],
-    github: 'https://github.com/SaiedAlMasud/RecipeHub-Client',
+    github: 'https://github.com/SaiedAlMasud/RecipeHub---Client',
     live: 'https://recipehub-saied-al-masud.vercel.app/',
     image: '/recipehub-1280.webp',
     imageSmall: '/recipehub-640.webp',
@@ -110,7 +110,7 @@ export const education = [
   {
     degree: 'BSc in Computer Science & Engineering',
     school: 'AIUB, Dhaka',
-    period: '2022 to Present',
+    period: '2022 to 2026',
     result: 'CGPA 3.60 / 4.00',
   },
   {
