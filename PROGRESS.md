@@ -38,6 +38,13 @@ Source of truth: `SPEC.md`. Rules: `AGENTS.md`. Keep this file under 200 lines.
 - **Tests:** Vitest 5.1.2 (`npm test`, `tests/smoke.test.js`, 14 tests) covers the section data and education dates, the canonical/OG/Twitter URLs and absence of the retired domain, sitemap/robots, the 1200×630 OG image, the CV PDF, `.gitignore`, `vercel.json` and the workflow steps/secrets.
 - **Verification:** `npm run lint`, `npm test` and `npm run build` pass. No push, merge or deploy was performed.
 
+## Documentation: README rewrite (done)
+
+- Replaced the Vite starter `README.md` with a 136-line project README: live URL, features, version-pinned stack table (from `package.json`), Phase 6 Lighthouse results labeled as the 5 Dec 2026 local production-build measurement, `npm ci` + existing scripts only, `src/`/`public/`/`tests/`/`.github/` tree, `src/data/site.js` customization notes, the lint → test → deploy jobs and the three secret names, accessibility notes, contact links and license.
+- No app code, configs or tests were changed. `npm run lint` and `npm run build` pass.
+- **TODO for you:** the repo has no `LICENSE` file, so the README says "All rights reserved" and carries a TODO — pick a license if you want one.
+- `Old porfolio/` is mentioned in one line as a reference only. No secrets, IDs or local paths included.
+
 ## Phase 6 notes (done)
 
 - **SEO (`index.html`):** title "Saied Al Masud | Full-Stack Developer", meta description, canonical `https://saied-al-masud-portfolio.vercel.app/` (switched from the planned custom domain in the follow-up), Open Graph (type, site name, URL, title, description, 1200×630 image with type/width/height/alt, locale), Twitter `summary_large_image` with title/description/image/alt, author and theme-color. Every image URL is absolute.
